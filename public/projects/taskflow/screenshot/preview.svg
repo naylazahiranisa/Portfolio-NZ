@@ -1,0 +1,25 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7c3aed"/>
+      <stop offset="100%" style="stop-color:#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="60" y="60" width="680" height="480" rx="24" fill="white" opacity="0.9"/>
+  <rect x="60" y="60" width="680" height="180" rx="24" fill="#f5f3ff"/>
+  <rect x="100" y="90" width="120" height="16" rx="8" fill="#ddd6fe"/>
+  <rect x="100" y="120" width="320" height="20" rx="4" fill="#1f2937"/>
+  <rect x="100" y="150" width="240" height="14" rx="4" fill="#6b7280"/>
+  <rect x="100" y="260" width="600" height="48" rx="12" fill="#e5e7eb"/>
+  <circle cx="130" cy="310" r="12" fill="#ddd6fe"/>
+  <rect x="160" y="298" width="200" height="12" rx="4" fill="#1f2937"/>
+  <rect x="100" y="330" width="600" height="48" rx="12" fill="#e5e7eb"/>
+  <circle cx="130" cy="380" r="12" fill="#7c3aed"/>
+  <rect x="160" y="368" width="160" height="12" rx="4" fill="#1f2937"/>
+  <line x1="160" y1="382" x2="360" y2="382" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4"/>
+  <rect x="100" y="400" width="600" height="48" rx="12" fill="#e5e7eb"/>
+  <circle cx="130" cy="450" r="12" fill="#ddd6fe"/>
+  <rect x="160" y="438" width="220" height="12" rx="4" fill="#1f2937"/>
+  <text x="400" y="555" font-family="Inter, sans-serif" font-size="14" fill="#9ca3af" text-anchor="middle">Task Management App</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6"/>
+      <stop offset="100%" style="stop-color:#60a5fa"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="60" y="60" width="680" height="480" rx="24" fill="white" opacity="0.9"/>
+  <rect x="100" y="90" width="400" height="260" rx="20" fill="url(#bg)"/>
+  <text x="300" y="180" font-family="Inter, sans-serif" font-size="72" font-weight="700" fill="white" text-anchor="middle">28°C</text>
+  <text x="300" y="220" font-family="Inter, sans-serif" font-size="18" fill="white" opacity="0.8" text-anchor="middle">Jakarta, Indonesia</text>
+  <text x="300" y="250" font-family="Inter, sans-serif" font-size="14" fill="white" opacity="0.6" text-anchor="middle">Partly Cloudy ☁️</text>
+  <rect x="100" y="340" width="130" height="90" rx="12" fill="#eff6ff"/>
+  <text x="165" y="380" font-family="Inter, sans-serif" font-size="24" font-weight="700" fill="#1f2937" text-anchor="middle">75%</text>
+  <text x="165" y="405" font-family="Inter, sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">Humidity</text>
+  <rect x="250" y="340" width="130" height="90" rx="12" fill="#eff6ff"/>
+  <text x="315" y="380" font-family="Inter, sans-serif" font-size="24" font-weight="700" fill="#1f2937" text-anchor="middle">12 km/h</text>
+  <text x="315" y="405" font-family="Inter, sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">Wind Speed</text>
+  <rect x="400" y="340" width="130" height="90" rx="12" fill="#eff6ff"/>
+  <text x="465" y="380" font-family="Inter, sans-serif" font-size="24" font-weight="700" fill="#1f2937" text-anchor="middle">1013 hPa</text>
+  <text x="465" y="405" font-family="Inter, sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">Pressure</text>
+  <text x="400" y="555" font-family="Inter, sans-serif" font-size="14" fill="#9ca3af" text-anchor="middle">Real-time Weather Dashboard</text>
+</svg>

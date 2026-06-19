@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnimeSearch - Discover Anime</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f0f1a;
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 30px 16px;
+    }
+    .app { width: 100%; max-width: 800px; }
+    header { text-align: center; margin-bottom: 28px; }
+    header h1 {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f472b6, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p { color: #9ca3af; font-size: 14px; margin-top: 4px; }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid #1f2937;
+      border-radius: 12px;
+      background: #1a1a2e;
+      color: #e5e7eb;
+      font-size: 14px;
+      outline: none;
+      transition: border .2s;
+    }
+    .search-box input:focus { border-color: #a855f7; }
+    .search-box input::placeholder { color: #6b7280; }
+    .search-box button {
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #a855f7, #f472b6);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .search-box button:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(168,85,247,.3); }
+    .search-box button:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+    .anime-card {
+      background: #1a1a2e;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #2a2a3e;
+      transition: all .3s;
+      cursor: pointer;
+    }
+    .anime-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(168,85,247,.15); border-color: #a855f7; }
+    .anime-card .poster {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      display: block;
+    }
+    .anime-card .info { padding: 16px; }
+    .anime-card .title { font-size: 15px; font-weight: 600; margin-bottom: 6px; line-height: 1.3; }
+    .anime-card .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .anime-card .badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.score { background: #f59e0b20; color: #fbbf24; }
+    .badge.year { background: #3b82f620; color: #60a5fa; }
+    .badge.episodes { background: #10b98120; color: #34d399; }
+    .badge.status { background: #a855f720; color: #c084fc; }
+    .anime-card .synopsis {
+      font-size: 13px;
+      color: #9ca3af;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .loading {
+      text-align: center;
+      color: #6b7280;
+      padding: 48px 0;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid #1f2937;
+      border-top-color: #a855f7;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      color: #6b7280;
+      grid-column: 1 / -1;
+    }
+    .empty-state .icon { font-size: 64px; margin-bottom: 12px; opacity: .5; }
+    .empty-state h3 { font-size: 18px; margin-bottom: 6px; }
+    .empty-state p { font-size: 14px; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #1a1a2e;
+      border-radius: 20px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      border: 1px solid #2a2a3e;
+      animation: modalIn .3s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-close {
+      float: right;
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      font-size: 24px;
+      cursor: pointer;
+      transition: color .2s;
+    }
+    .modal-close:hover { color: #e5e7eb; }
+    .modal img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .modal h2 { font-size: 20px; margin-bottom: 8px; }
+    .modal .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .modal p { font-size: 14px; line-height: 1.6; color: #9ca3af; margin-bottom: 16px; }
+    .modal a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #a855f7, #f472b6);
+      color: white;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all .2s;
+    }
+    .modal a:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(168,85,247,.3); }
+
+    @media (max-width: 600px) {
+      .results { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .anime-card .poster { height: 200px; }
+      .anime-card .info { padding: 12px; }
+      .anime-card .title { font-size: 13px; }
+      .search-box { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>AnimeSearch</h1>
+      <p>Discover your next favorite anime</p>
+    </header>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search anime..." value="Naruto" />
+      <button id="searchBtn">Search</button>
+    </div>
+
+    <div class="results" id="results"></div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modalContent">
+      <button class="modal-close" id="modalClose">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const results = document.getElementById('results');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalBody = document.getElementById('modalBody');
+    const modalClose = document.getElementById('modalClose');
+
+    async function searchAnime(query) {
+      results.innerHTML = '<div class="loading"><div class="spinner"></div><p>Searching anime...</p></div>';
+      try {
+        const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=12&sfw=true`);
+        const data = await res.json();
+        renderResults(data.data || []);
+      } catch (err) {
+        results.innerHTML = `<div class="empty-state"><div class="icon">❌</div><h3>Error</h3><p>${err.message}</p></div>`;
+      }
+    }
+
+    function renderResults(animeList) {
+      if (animeList.length === 0) {
+        results.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><h3>No results found</h3><p>Try a different search term</p></div>`;
+        return;
+      }
+      results.innerHTML = animeList.map(a => `
+        <div class="anime-card" onclick='showDetail(${JSON.stringify(a).replace(/'/g,"&#39;")})'>
+          <img class="poster" src="${a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || ''}" alt="${a.title}" loading="lazy" />
+          <div class="info">
+            <div class="title">${a.title}</div>
+            <div class="meta">
+              ${a.score ? `<span class="badge score">★ ${a.score}</span>` : ''}
+              ${a.year ? `<span class="badge year">${a.year}</span>` : ''}
+              ${a.episodes ? `<span class="badge episodes">${a.episodes} eps</span>` : ''}
+              <span class="badge status">${a.status || 'Unknown'}</span>
+            </div>
+            <div class="synopsis">${a.synopsis || 'No synopsis available.'}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showDetail(anime) {
+      modalBody.innerHTML = `
+        <img src="${anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url || ''}" alt="${anime.title}" />
+        <h2>${anime.title}</h2>
+        ${anime.title_japanese ? `<p style="color:#6b7280;font-size:13px;margin-top:-4px">${anime.title_japanese}</p>` : ''}
+        <div class="meta">
+          ${anime.score ? `<span class="badge score">★ ${anime.score}</span>` : ''}
+          ${anime.year ? `<span class="badge year">${anime.year}</span>` : ''}
+          ${anime.episodes ? `<span class="badge episodes">${anime.episodes} eps</span>` : ''}
+          <span class="badge status">${anime.status || 'Unknown'}</span>
+          ${anime.rating ? `<span class="badge year">${anime.rating}</span>` : ''}
+        </div>
+        <p>${anime.synopsis || 'No synopsis available.'}</p>
+        ${anime.url ? `<a href="${anime.url}" target="_blank">View on MyAnimeList →</a>` : ''}
+      `;
+      modalOverlay.classList.add('show');
+    }
+
+    function closeModal() { modalOverlay.classList.remove('show'); }
+
+    searchBtn.addEventListener('click', () => {
+      const q = searchInput.value.trim();
+      if (q) searchAnime(q);
+    });
+    searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') searchBtn.click(); });
+    modalClose.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    searchAnime('Naruto');
+  </script>
+</body>
+</html>

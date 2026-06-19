@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeatherApp - Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f4ff;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 30px 16px;
+    }
+    .app { width: 100%; max-width: 520px; }
+    header { text-align: center; margin-bottom: 28px; }
+    header h1 {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #3b82f6, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p { color: #6b7280; font-size: 14px; margin-top: 4px; }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border .2s;
+    }
+    .search-box input:focus { border-color: #3b82f6; }
+    .search-box button {
+      padding: 14px 24px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .search-box button:hover { background: #2563eb; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,130,246,.3); }
+    .search-box button:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .main-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 24px;
+      padding: 32px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(102,126,234,.35);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .main-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 50%, rgba(255,255,255,.08) 0%, transparent 60%);
+    }
+    .main-card .city { font-size: 24px; font-weight: 700; margin-bottom: 4px; position: relative; }
+    .main-card .country { font-size: 13px; opacity: .8; margin-bottom: 20px; position: relative; }
+    .main-card .temp { font-size: 64px; font-weight: 800; line-height: 1; margin-bottom: 4px; position: relative; }
+    .main-card .desc { font-size: 16px; font-weight: 500; opacity: .9; text-transform: capitalize; position: relative; }
+    .main-card .feels { font-size: 13px; opacity: .7; margin-top: 12px; position: relative; }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .detail-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      border: 1px solid #e5e7eb;
+    }
+    .detail-card .icon { font-size: 24px; margin-bottom: 6px; }
+    .detail-card .value { font-size: 20px; font-weight: 700; color: #1f2937; }
+    .detail-card .label { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+
+    .error-msg {
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .loading {
+      text-align: center;
+      color: #6b7280;
+      padding: 32px 0;
+      font-size: 14px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeIn .4s ease; }
+
+    @media (max-width: 480px) {
+      .main-card .temp { font-size: 48px; }
+      .details-grid { gap: 8px; }
+      .detail-card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>WeatherApp</h1>
+      <p>Real-time weather for any city</p>
+    </header>
+
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="Search city..." value="Jakarta" />
+      <button id="searchBtn">Search</button>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+    <div id="weatherContainer"></div>
+  </div>
+
+  <script>
+    const API_KEY = ''; // Using open-meteo which doesn't need key
+    const searchBtn = document.getElementById('searchBtn');
+    const cityInput = document.getElementById('cityInput');
+    const container = document.getElementById('weatherContainer');
+    const errorMsg = document.getElementById('errorMsg');
+
+    async function getCoordinates(city) {
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=5&language=en&format=json`);
+      const data = await res.json();
+      if (!data.results || data.results.length === 0) throw new Error('City not found');
+      return data.results[0];
+    }
+
+    async function getWeather(lat, lon) {
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,pressure_msl&timezone=auto`);
+      return await res.json();
+    }
+
+    function getWeatherEmoji(code) {
+      if (code === 0) return '☀️';
+      if (code <= 3) return '⛅';
+      if (code <= 48) return '🌫️';
+      if (code <= 57) return '🌦️';
+      if (code <= 67) return '🌧️';
+      if (code <= 77) return '🌨️';
+      if (code <= 82) return '🌦️';
+      if (code <= 86) return '🌨️';
+      return '🌩️';
+    }
+
+    function getWeatherDesc(code) {
+      if (code === 0) return 'Clear Sky';
+      if (code <= 3) return 'Partly Cloudy';
+      if (code <= 48) return 'Foggy';
+      if (code <= 57) return 'Drizzle';
+      if (code <= 67) return 'Rain';
+      if (code <= 77) return 'Snow';
+      if (code <= 82) return 'Rain Showers';
+      if (code <= 86) return 'Snow Showers';
+      return 'Thunderstorm';
+    }
+
+    async function fetchWeather(city) {
+      container.innerHTML = '<div class="loading">Loading weather data...</div>';
+      errorMsg.style.display = 'none';
+
+      try {
+        const geo = await getCoordinates(city);
+        const weather = await getWeather(geo.latitude, geo.longitude);
+        const cur = weather.current;
+        const emoji = getWeatherEmoji(cur.weather_code);
+
+        container.innerHTML = `
+          <div class="animate-in">
+            <div class="main-card">
+              <div class="city">${geo.name}${geo.admin1 ? ', ' + geo.admin1 : ''}</div>
+              <div class="country">${geo.country}</div>
+              <div style="font-size:48px;position:relative">${emoji}</div>
+              <div class="temp">${Math.round(cur.temperature_2m)}°C</div>
+              <div class="desc">${getWeatherDesc(cur.weather_code)}</div>
+              <div class="feels">Feels like ${Math.round(cur.apparent_temperature)}°C</div>
+            </div>
+            <div class="details-grid">
+              <div class="detail-card">
+                <div class="icon">💧</div>
+                <div class="value">${cur.relative_humidity_2m}%</div>
+                <div class="label">Humidity</div>
+              </div>
+              <div class="detail-card">
+                <div class="icon">💨</div>
+                <div class="value">${Math.round(cur.wind_speed_10m)} km/h</div>
+                <div class="label">Wind Speed</div>
+              </div>
+              <div class="detail-card">
+                <div class="icon">🔵</div>
+                <div class="value">${Math.round(cur.pressure_msl)} hPa</div>
+                <div class="label">Pressure</div>
+              </div>
+              <div class="detail-card">
+                <div class="icon">🌡️</div>
+                <div class="value">${Math.round(cur.temperature_2m)}°C</div>
+                <div class="label">Temperature</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        errorMsg.textContent = err.message || 'Failed to fetch weather data';
+        errorMsg.style.display = 'block';
+        container.innerHTML = '';
+      }
+    }
+
+    searchBtn.addEventListener('click', () => {
+      const city = cityInput.value.trim();
+      if (city) fetchWeather(city);
+    });
+
+    cityInput.addEventListener('keydown', e => { if (e.key === 'Enter') searchBtn.click(); });
+
+    fetchWeather('Jakarta');
+  </script>
+</body>
+</html>
